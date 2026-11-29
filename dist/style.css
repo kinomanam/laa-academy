@@ -3,3 +3,19 @@
 
 .brand img{width:145px;height:72px;object-fit:contain}
 .honeypot{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}.button:disabled{opacity:.65;cursor:wait;transform:none}#form-status{font-size:14px}
+/* Application received state */
+.application form[hidden],.application-success[hidden]{display:none}
+.application-success{align-self:center;text-align:center;padding:48px 32px;border:1px solid #a5c5b640;border-radius:20px;background:radial-gradient(ellipse at 50% 0%,#87a99e20,transparent 70%),#ffffff08;animation:success-arrive .45s ease-out}
+.success-icon{width:90px;height:90px;margin:0 auto 25px;padding:9px;border-radius:50%;background:#a5c5b610;box-shadow:0 0 0 12px #a5c5b605}
+.success-icon svg{width:100%;height:100%;stroke:#b5d7c5;stroke-width:2.5}
+.success-icon path{stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:0;animation:success-draw .6s ease-out}
+.success-label{font-size:12px;letter-spacing:1.6px;font-weight:600;color:#b5d7c5}
+.application-success h3{font-size:clamp(27px,3vw,38px);line-height:1.4;margin:14px 0;color:var(--ivory)}
+.application-success h3:focus{outline:none}
+.success-message{font-size:18px;color:#dce9e3;margin:0 0 14px}
+.success-detail{font-size:15px;color:#b7cbd0;max-width:400px;margin:0 auto 30px;line-height:1.8}
+.application-success .success-again{width:auto;background:transparent;border-color:#b5d7c550;color:#cce2d7;padding:12px 22px;font-size:14px}
+.application-success .success-again:hover{background:#a5c5b615}
+@keyframes success-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes success-draw{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+@media(max-width:600px){.application-success{padding:38px 22px}.success-message{font-size:17px}}
