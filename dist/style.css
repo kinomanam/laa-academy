@@ -49,3 +49,8 @@
 @media(max-width:1190px) and (min-width:801px){header{gap:16px}header nav{gap:14px;font-size:12px}.review-card{padding:23px}.review-stars{font-size:14px;letter-spacing:1px}}
 @media(max-width:900px){.reviews-grid{grid-template-columns:1fr}.review-card{padding:28px}.review-card blockquote{margin-top:20px}.reviews .reviews-disclosure{max-width:550px}.review-person p{font-size:13px}}
 @media(prefers-reduced-transparency:reduce){.review-card{background:#213d5b;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Blend programs into the sage lesson-format section without a hard edge. */
+#formats.formats{
+ background:linear-gradient(180deg,var(--ivory) 0%,#f7f8f3 8%,#f1f5ef 18%,#edf1ed 32%,#edf1ed 100%);
+}
