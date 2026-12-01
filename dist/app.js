@@ -121,11 +121,13 @@ function setPracticeButton(button,expanded){
 function closePractice(){
  if(practiceDialog.hidden)return;
  if('speechSynthesis'in window)speechSynthesis.cancel();
+ const closingHeight=practiceDialog.getBoundingClientRect().height;
  practiceAnimation?.cancel();
+ practiceBody.getAnimations().forEach(animation=>animation.cancel());
  const trigger=practiceTrigger;
  const finish=()=>{practiceDialog.hidden=true;if(trigger)setPracticeButton(trigger,false);trigger?.focus({preventScroll:true});practiceTrigger=null};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
- practiceAnimation=practiceDialog.animate([{height:practiceDialog.getBoundingClientRect().height+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:'ease-in'});
+ practiceAnimation=practiceDialog.animate([{height:closingHeight+'px',opacity:1},{height:'0px',opacity:0}],{duration:340,easing:'cubic-bezier(.4,0,.2,1)'});
  practiceAnimation.onfinish=finish;
 }
 practiceDialog.querySelector('.sheet-close').onclick=closePractice;
@@ -134,13 +136,20 @@ document.querySelectorAll('[data-practice]').forEach(button=>{
  button.removeAttribute('aria-haspopup');button.setAttribute('aria-controls','practice-panel');button.setAttribute('aria-expanded','false');
  button.addEventListener('click',()=>{
   if(practiceTrigger===button&&!practiceDialog.hidden){closePractice();return}
+  const wasOpen=!practiceDialog.hidden;
+  const previousHeight=wasOpen?practiceDialog.getBoundingClientRect().height:0;
   practiceAnimation?.cancel();
+  practiceBody.getAnimations().forEach(animation=>animation.cancel());
   if('speechSynthesis'in window)speechSynthesis.cancel();
   if(practiceTrigger)setPracticeButton(practiceTrigger,false);
   practiceTrigger=button;practiceKind=Number(button.dataset.practice);
   document.getElementById('practice-title').textContent=['Առցանց բառարան','Ընթերցանություն','Լսողական վարժություններ','Ուսուցողական խաղեր'][practiceKind];
   if(practiceKind===0)renderDictionary();else if(practiceKind===3)renderGame();else renderQuiz(practiceKind);
   positionPracticePanel();practiceDialog.hidden=false;setPracticeButton(button,true);
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)practiceAnimation=practiceDialog.animate([{height:'0px',opacity:0},{height:practiceDialog.scrollHeight+'px',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const targetHeight=practiceDialog.getBoundingClientRect().height;
+   practiceAnimation=practiceDialog.animate([{height:previousHeight+'px',opacity:wasOpen?1:.3},{height:targetHeight+'px',opacity:1}],{duration:wasOpen?400:560,easing:'cubic-bezier(.22,.61,.36,1)'});
+   if(!wasOpen)practiceBody.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],{duration:380,delay:70,easing:'ease-out',fill:'backwards'});
+  }
  });
 });
