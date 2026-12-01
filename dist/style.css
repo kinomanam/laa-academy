@@ -54,3 +54,34 @@
 #formats.formats{
  background:linear-gradient(180deg,var(--ivory) 0%,#f7f8f3 7%,#f1f5ef 16%,#edf1ed 27%,#edf1ed 73%,#f1f5ef 84%,#f7f8f3 93%,var(--ivory) 100%);
 }
+
+/* Learning environment and open practice introduction */
+.learning-space{padding-top:85px;padding-bottom:95px}
+.learning-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:60px;margin-bottom:35px}
+.learning-intro>p{max-width:430px;color:var(--muted);font-size:16px;line-height:1.9;margin:0 0 20px}
+.portal-overview{display:grid;grid-template-columns:1fr 1fr;gap:55px;align-items:center;padding:40px;border:1px solid #ccdbd0;border-radius:24px;background:radial-gradient(ellipse at 90% 0%,#d5e6dc8a,transparent 70%),#edf2ed}
+.learning-symbol{font-size:32px;color:#688e7b}
+.portal-description h3{font-size:26px;line-height:1.4;margin:15px 0}
+.portal-description p{font-size:16px;line-height:1.9;color:#526c70}
+.portal-description .portal-private{font-size:13px;line-height:1.8;color:#668079;margin-bottom:0}
+.portal-map{padding:25px;border:1px solid #ffffffd9;border-radius:18px;background:#fffefaaf;box-shadow:0 15px 45px #143f3020}
+.portal-map-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:18px;margin-bottom:4px;border-bottom:1px solid #dce7df}
+.portal-map-brand{font:bold 23px Georgia,serif;color:var(--navy)}
+.portal-map-brand small{font:10px 'Noto Sans Armenian',Arial,sans-serif;letter-spacing:1px;color:#668477;margin-left:12px}
+.portal-map-avatar{width:33px;height:33px;display:grid;place-items:center;background:#e4eee5;border-radius:50%;color:#6e9780}
+.portal-map-feature{display:flex;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid #dce7df}
+.portal-map-feature:last-child{border:0;padding-bottom:3px}
+.portal-map-feature>span{display:grid;place-items:center;background:#e8f0e8;border-radius:10px;width:39px;height:39px;flex-shrink:0;color:#638b76;font-size:22px}
+.portal-map-feature b{font-size:14px;font-weight:600}
+.portal-map-feature p{font-size:12px;line-height:1.7;color:#73858a;margin:3px 0 0}
+.practice-heading{display:flex;align-items:baseline;justify-content:space-between;gap:35px;margin-top:45px;margin-bottom:24px}
+.practice-heading h3{font-size:21px;margin:0;line-height:1.5}
+.practice-heading p{font-size:14px;color:var(--muted);max-width:490px;margin:0;line-height:1.8}
+.practice-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.practice-card{padding:25px 22px;border:1px solid #dae3da;border-radius:16px;background:#f7f9f4}
+.practice-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:#628973;background:#e6eee4;font-size:21px;margin-bottom:22px}
+.practice-card h3{font-size:16px;margin:0 0 12px;line-height:1.6}
+.practice-card p{font-size:14px;line-height:1.9;color:#647b7c;margin:0}
+@media(max-width:1100px){.learning-intro{gap:35px}.portal-overview{gap:30px;padding:30px}.practice-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.learning-space{padding-top:65px;padding-bottom:65px}.learning-intro{display:block}.learning-intro>p{max-width:none;margin-top:20px}.portal-overview{grid-template-columns:1fr;padding:25px;gap:25px}.portal-description h3{font-size:23px}.practice-heading{display:block}.practice-heading p{margin-top:12px}.portal-map{padding:20px}}
+@media(max-width:480px){.practice-grid{grid-template-columns:1fr}.practice-card{padding:23px}.portal-overview{padding:22px}.portal-map-brand small{font-size:9px;letter-spacing:0;margin-left:8px}}
