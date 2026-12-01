@@ -37,13 +37,20 @@ document.getElementById('year').textContent=new Date().getFullYear();
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){nav.querySelectorAll('a').forEach(a=>{if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}})},{rootMargin:'-20% 0px -55% 0px'});document.querySelectorAll('section[id]').forEach(s=>observer.observe(s))}
 
 /* Public practice activities: all run locally, no account or data submission. */
-const practiceDialog=document.createElement('dialog');
-practiceDialog.id='practice-dialog';practiceDialog.className='practice-dialog';
-practiceDialog.setAttribute('aria-labelledby','practice-title');
-practiceDialog.innerHTML='<div class="sheet-handle" aria-hidden="true"></div><div class="sheet-header"><div><h2 id="practice-title"></h2><p>Փոքր քայլեր՝ ամենօրյա պրակտիկայի համար</p></div><button type="button" class="sheet-close" aria-label="Փակել">×</button></div><div class="sheet-body"></div>';
-document.body.append(practiceDialog);
+const practiceDialog=document.createElement('section');
+practiceDialog.id='practice-panel';practiceDialog.className='practice-inline';practiceDialog.hidden=true;
+practiceDialog.setAttribute('role','region');practiceDialog.setAttribute('aria-labelledby','practice-title');
+practiceDialog.innerHTML='<div class="sheet-header"><div><h2 id="practice-title"></h2><p>Փոքր քայլեր՝ ամենօրյա պրակտիկայի համար</p></div><button type="button" class="sheet-close" aria-label="Փակել վարժությունը">×</button></div><div class="sheet-body"></div>';
+const practiceGrid=document.querySelector('.practice-grid');
+practiceGrid.append(practiceDialog);
 const practiceBody=practiceDialog.querySelector('.sheet-body');
-let practiceTrigger=null,previousOverflow='',practiceKind=0;
+let practiceTrigger=null,practiceKind=0,practiceAnimation=null;
+const practiceMobile=matchMedia('(max-width:480px)');
+function positionPracticePanel(){
+ if(practiceMobile.matches&&practiceTrigger)practiceTrigger.closest('.practice-card').after(practiceDialog);
+ else practiceGrid.append(practiceDialog);
+}
+practiceMobile.addEventListener('change',positionPracticePanel);
 const dictionary=[
 ['confidence','վստահություն','Practice helps me build confidence.'],
 ['achieve','հասնել նպատակին','I want to achieve my goals.'],
@@ -106,12 +113,34 @@ function renderGame(){
  });
  practiceBody.querySelector('#match-reset').onclick=renderGame;
 }
-function closePractice(){practiceDialog.close()}
+function setPracticeButton(button,expanded){
+ button.setAttribute('aria-expanded',String(expanded));
+ button.closest('.practice-card').classList.toggle('practice-active',expanded);
+ button.innerHTML=expanded?'Փակել <span aria-hidden="true">−</span>':'Փորձել հիմա <span aria-hidden="true">＋</span>';
+}
+function closePractice(){
+ if(practiceDialog.hidden)return;
+ if('speechSynthesis'in window)speechSynthesis.cancel();
+ practiceAnimation?.cancel();
+ const trigger=practiceTrigger;
+ const finish=()=>{practiceDialog.hidden=true;if(trigger)setPracticeButton(trigger,false);trigger?.focus({preventScroll:true});practiceTrigger=null};
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+ practiceAnimation=practiceDialog.animate([{height:practiceDialog.getBoundingClientRect().height+'px',opacity:1},{height:'0px',opacity:0}],{duration:220,easing:'ease-in'});
+ practiceAnimation.onfinish=finish;
+}
 practiceDialog.querySelector('.sheet-close').onclick=closePractice;
-practiceDialog.addEventListener('click',e=>{if(e.target===practiceDialog){const r=practiceDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePractice()}});
-practiceDialog.addEventListener('close',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();document.body.style.overflow=previousOverflow;practiceTrigger?.focus()});
-document.querySelectorAll('[data-practice]').forEach(button=>button.addEventListener('click',()=>{
- practiceTrigger=button;practiceKind=Number(button.dataset.practice);document.getElementById('practice-title').textContent=['Առցանց բառարան','Ընթերցանություն','Լսողական վարժություններ','Ուսուցողական խաղեր'][practiceKind];
- if(practiceKind===0)renderDictionary();else if(practiceKind===3)renderGame();else renderQuiz(practiceKind);
- previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';practiceDialog.showModal();
-}));
+practiceDialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closePractice()}});
+document.querySelectorAll('[data-practice]').forEach(button=>{
+ button.removeAttribute('aria-haspopup');button.setAttribute('aria-controls','practice-panel');button.setAttribute('aria-expanded','false');
+ button.addEventListener('click',()=>{
+  if(practiceTrigger===button&&!practiceDialog.hidden){closePractice();return}
+  practiceAnimation?.cancel();
+  if('speechSynthesis'in window)speechSynthesis.cancel();
+  if(practiceTrigger)setPracticeButton(practiceTrigger,false);
+  practiceTrigger=button;practiceKind=Number(button.dataset.practice);
+  document.getElementById('practice-title').textContent=['Առցանց բառարան','Ընթերցանություն','Լսողական վարժություններ','Ուսուցողական խաղեր'][practiceKind];
+  if(practiceKind===0)renderDictionary();else if(practiceKind===3)renderGame();else renderQuiz(practiceKind);
+  positionPracticePanel();practiceDialog.hidden=false;setPracticeButton(button,true);
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)practiceAnimation=practiceDialog.animate([{height:'0px',opacity:0},{height:practiceDialog.scrollHeight+'px',opacity:1}],{duration:320,easing:'cubic-bezier(.2,.7,.2,1)'});
+ });
+});
