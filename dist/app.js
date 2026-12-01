@@ -35,3 +35,83 @@ form.addEventListener('submit',async e=>{
 });
 document.getElementById('year').textContent=new Date().getFullYear();
 if('IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){nav.querySelectorAll('a').forEach(a=>{if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}})},{rootMargin:'-20% 0px -55% 0px'});document.querySelectorAll('section[id]').forEach(s=>observer.observe(s))}
+
+/* Public practice activities: all run locally, no account or data submission. */
+const practiceDialog=document.createElement('dialog');
+practiceDialog.id='practice-dialog';practiceDialog.className='practice-dialog';
+practiceDialog.setAttribute('aria-labelledby','practice-title');
+practiceDialog.innerHTML='<div class="sheet-handle" aria-hidden="true"></div><div class="sheet-header"><div><h2 id="practice-title"></h2><p>Փոքր քայլեր՝ ամենօրյա պրակտիկայի համար</p></div><button type="button" class="sheet-close" aria-label="Փակել">×</button></div><div class="sheet-body"></div>';
+document.body.append(practiceDialog);
+const practiceBody=practiceDialog.querySelector('.sheet-body');
+let practiceTrigger=null,previousOverflow='',practiceKind=0;
+const dictionary=[
+['confidence','վստահություն','Practice helps me build confidence.'],
+['achieve','հասնել նպատակին','I want to achieve my goals.'],
+['improve','բարելավել','I practise to improve my English.'],
+['opportunity','հնարավորություն','Learning creates new opportunities.'],
+['schedule','ժամանակացույց','Let me check my schedule.'],
+['support','աջակցություն','Thank you for your support.'],
+['learn','սովորել','I learn something new every day.'],
+['journey','ճանապարհորդություն, ուղի','Learning is a journey.']
+];
+const listeningText='Hi, my name is Emma. I live in a small town near London. Every Saturday, I go to the library at ten in the morning. I like reading books about travel. After the library, I meet my friend Anna for lunch.';
+const readingText='Daniel works in a bookshop. He starts work at nine in the morning and finishes at five. On his way home, he stops at a small café. He usually orders tea and reads for twenty minutes. On Fridays, his sister joins him at the café.';
+function sayPractice(text,slow=false){
+ if(!('speechSynthesis' in window)){showAudioMessage('Այս բրաուզերում ձայնային ընթերցումը հասանելի չէ։ Կարող ես բացել տեքստը և շարունակել վարժությունը։');return}
+ speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-GB';utterance.rate=slow?.72:.9;
+ const voice=speechSynthesis.getVoices().find(v=>v.lang==='en-GB')||speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));
+ if(voice)utterance.voice=voice;
+ utterance.onstart=()=>showAudioMessage('Նվագարկվում է…');
+ utterance.onend=()=>showAudioMessage('Լսումն ավարտված է։ Կարող ես կրկին լսել։');
+ utterance.onerror=()=>showAudioMessage('Ձայնը չհաջողվեց նվագարկել։ Փորձիր կրկին կամ բացիր տեքստը։');
+ speechSynthesis.speak(utterance);
+}
+function showAudioMessage(text){const node=practiceBody.querySelector('.audio-status');if(node)node.textContent=text}
+function renderDictionary(){
+ practiceBody.innerHTML='<p class="sheet-lead">Փնտրիր բառը անգլերենով կամ հայերենով։ Այս փոքր բառարանում կա 8 բառ։</p><label class="sheet-field">Որոնել բառ<input type="search" id="practice-search" autocomplete="off" placeholder="Օրինակ՝ learn կամ սովորել"></label><div class="word-results" aria-live="polite"></div>';
+ const results=practiceBody.querySelector('.word-results');
+ function filterWords(value){results.replaceChildren();const query=value.trim().toLocaleLowerCase();const words=dictionary.filter(w=>(w[0]+' '+w[1]).toLocaleLowerCase().includes(query));
+ if(!words.length){const p=document.createElement('p');p.textContent='Այդ բառը դեռ չկա այս փոքր բառարանում։ Փորձիր մեկ այլ բառ։';results.append(p);return}
+ words.forEach(([word,meaning,example])=>{const card=document.createElement('article');card.className='word-entry';const h=document.createElement('h3');h.textContent=word;const m=document.createElement('p');m.className='word-meaning';m.textContent=meaning;const e=document.createElement('p');e.className='word-example';e.lang='en';e.textContent=example;card.append(h,m,e);if('speechSynthesis'in window){const button=document.createElement('button');button.type='button';button.textContent='Լսել բառը';button.onclick=()=>sayPractice(word);card.append(button)}results.append(card)});
+ }
+ practiceBody.querySelector('input').addEventListener('input',e=>filterWords(e.target.value));filterWords('');
+}
+function quizMarkup(kind){
+ const questions=kind===2?[
+ {q:'Where does Emma go on Saturdays?',answers:['To the library','To school','To the park'],correct:0},
+ {q:'What does Emma like reading about?',answers:['Cooking','Travel','Sports'],correct:1}
+ ]:[
+ {q:'What time does Daniel finish work?',answers:['At nine','At five','At twenty past five'],correct:1},
+ {q:'Who joins Daniel on Fridays?',answers:['His sister','His teacher','His neighbour'],correct:0}
+ ];
+ return {questions,markup:'<form class="practice-quiz">'+questions.map((q,i)=>'<fieldset class="exercise-question"><legend>'+ (i+1)+'. '+q.q+'</legend>'+q.answers.map((a,j)=>'<label class="exercise-answer"><input type="radio" name="q'+i+'" value="'+j+'" required> <span lang="en">'+a+'</span></label>').join('')+'</fieldset>').join('')+'<button class="button" type="submit">Ստուգել պատասխանները</button><div class="quiz-status" role="status"></div></form>'};
+}
+function renderQuiz(kind){
+ const {questions,markup}=quizMarkup(kind);
+ practiceBody.innerHTML=kind===2?'<p class="sheet-lead">Լսիր փոքր պատմությունը, ապա պատասխանիր հարցերին։</p><div class="exercise-audio"><span class="audio-symbol" aria-hidden="true">◖◗</span><div><b>Emma’s Saturday</b><p>Անգլերեն · Սարքի ձայնով ընթերցում</p><div class="audio-actions"><button type="button" data-play>Լսել</button><button type="button" data-slow>Լսել դանդաղ</button><button type="button" class="audio-stop" data-stop>Կանգնեցնել</button></div></div></div><p class="audio-status tiny" role="status"></p><details class="transcript"><summary>Բացել լսողական տեքստը</summary><p lang="en">'+listeningText+'</p></details>'+markup:
+ '<p class="sheet-lead">Կարդա կարճ տեքստը և ընտրիր ճիշտ պատասխանները։</p><div class="reading-passage" lang="en">'+readingText+'</div>'+markup;
+ if(kind===2){practiceBody.querySelector('[data-play]').onclick=()=>sayPractice(listeningText);practiceBody.querySelector('[data-slow]').onclick=()=>sayPractice(listeningText,true);practiceBody.querySelector('[data-stop]').onclick=()=>{if('speechSynthesis'in window)speechSynthesis.cancel();showAudioMessage('Նվագարկումը կանգնեցված է։')};if(!('speechSynthesis'in window))showAudioMessage('Ձայնային ընթերցումը հասանելի չէ։ Բացիր տեքստը՝ վարժությունը շարունակելու համար։')}
+ const quiz=practiceBody.querySelector('form');
+ quiz.onsubmit=e=>{e.preventDefault();if(!quiz.reportValidity())return;let score=0;questions.forEach((q,i)=>{const chosen=Number(new FormData(quiz).get('q'+i));if(chosen===q.correct)score++;quiz.querySelectorAll('[name="q'+i+'"]').forEach(input=>{input.closest('label').classList.toggle('correct',Number(input.value)===q.correct);input.closest('label').classList.toggle('incorrect',input.checked&&Number(input.value)!==q.correct)})});quiz.querySelector('.quiz-status').innerHTML='<div class="exercise-result">'+(score===questions.length?'Հրաշալի՛ է։ Բոլոր պատասխանները ճիշտ են։':'Ճիշտ պատասխաններ՝ '+score+' / '+questions.length+'։ Ճիշտ տարբերակները նշված են կանաչով։ Կարող ես կրկին փորձել։')+'</div>'};
+}
+function renderGame(){
+ const pairs=[['learn','սովորել'],['book','գիրք'],['listen','լսել'],['friend','ընկեր']];
+ practiceBody.innerHTML='<p class="sheet-lead">Ընտրիր անգլերեն բառը, ապա դրա հայերեն նշանակությունը։ Գտիր բոլոր 4 զույգերը։</p><div class="match-score"><b id="match-score">0 / 4 զույգ</b><button type="button" class="button outline" id="match-reset">Սկսել նորից</button></div><div class="match-grid"><div class="match-column">'+pairs.map((p,i)=>'<button type="button" class="match-word" data-side="en" data-pair="'+i+'" aria-pressed="false">'+p[0]+'</button>').join('')+'</div><div class="match-column">'+[2,0,3,1].map(i=>'<button type="button" class="match-word" data-side="hy" data-pair="'+i+'" aria-pressed="false">'+pairs[i][1]+'</button>').join('')+'</div></div><p class="exercise-result" id="match-message" role="status">Սկսենք առաջին զույգից։</p>';
+ let selected=null,score=0;
+ const buttons=[...practiceBody.querySelectorAll('.match-word')];
+ function clear(){buttons.forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')})}
+ buttons.forEach(button=>button.onclick=()=>{const message=practiceBody.querySelector('#match-message');if(!selected||selected.dataset.side===button.dataset.side){clear();selected=button;button.classList.add('selected');button.setAttribute('aria-pressed','true');message.textContent='Հիմա ընտրիր նշանակությունը մյուս սյունակից։';return}
+ if(selected.dataset.pair===button.dataset.pair){selected.disabled=true;button.disabled=true;score++;practiceBody.querySelector('#match-score').textContent=score+' / 4 զույգ';message.textContent=score===4?'Հրաշալի՛ է։ Գտար բոլոր 4 զույգերը։':'Ճիշտ զույգ է։ Շարունակիր։'}else message.textContent='Այս բառերը զույգ չեն։ Փորձիր կրկին։';
+ selected=null;clear();
+ });
+ practiceBody.querySelector('#match-reset').onclick=renderGame;
+}
+function closePractice(){practiceDialog.close()}
+practiceDialog.querySelector('.sheet-close').onclick=closePractice;
+practiceDialog.addEventListener('click',e=>{if(e.target===practiceDialog){const r=practiceDialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closePractice()}});
+practiceDialog.addEventListener('close',()=>{if('speechSynthesis'in window)speechSynthesis.cancel();document.body.style.overflow=previousOverflow;practiceTrigger?.focus()});
+document.querySelectorAll('[data-practice]').forEach(button=>button.addEventListener('click',()=>{
+ practiceTrigger=button;practiceKind=Number(button.dataset.practice);document.getElementById('practice-title').textContent=['Առցանց բառարան','Ընթերցանություն','Լսողական վարժություններ','Ուսուցողական խաղեր'][practiceKind];
+ if(practiceKind===0)renderDictionary();else if(practiceKind===3)renderGame();else renderQuiz(practiceKind);
+ previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';practiceDialog.showModal();
+}));
