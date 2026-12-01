@@ -102,3 +102,56 @@
 #formats .price-card,#formats .price-card.group{border:0;box-shadow:0 16px 40px #173b2c0c}
 #formats .price-card:before{display:none}
 #formats .price-card:hover{box-shadow:0 22px 46px #173b2c16}
+
+/* Interactive practice bottom sheet */
+.practice-card{position:relative;padding-bottom:22px;transition:transform .2s,box-shadow .2s}
+.practice-card:hover{transform:translateY(-3px);box-shadow:0 12px 25px #092c560b}
+.practice-open{display:flex;align-items:center;justify-content:space-between;gap:18px;width:100%;padding:18px 0 0;margin-top:18px;border:0;border-top:1px solid #cedbd0;background:transparent;color:#365e4f;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.practice-open:after{content:"";position:absolute;inset:0;border-radius:16px}
+.practice-card:focus-within{outline:3px solid #729c89;outline-offset:4px}
+.practice-dialog{position:fixed;inset:auto 0 0;margin:0 auto;padding:0;border:1px solid #d9e5dc;border-bottom:0;border-radius:28px 28px 0 0;width:min(850px,100%);max-width:100%;max-height:88dvh;background:#f8faf6;color:var(--navy);box-shadow:0 -20px 90px #092c5630;overflow:auto;overscroll-behavior:contain}
+.practice-dialog::backdrop{background:#071b386b;backdrop-filter:blur(5px)}
+.practice-dialog[open]{animation:sheet-in .35s cubic-bezier(.2,.75,.25,1)}
+.sheet-handle{height:4px;width:42px;border-radius:10px;background:#bdcec2;margin:12px auto 0}
+.sheet-header{position:sticky;top:0;background:#f8faf6f0;backdrop-filter:blur(15px);padding:20px 32px;border-bottom:1px solid #dce5dd;display:flex;align-items:center;justify-content:space-between;gap:20px;z-index:2}
+.sheet-header h2{font-size:24px;margin:0;line-height:1.5}
+.sheet-header p{font-size:12px;color:#6c837b;margin:4px 0 0}
+.sheet-close{background:#e8eee7;color:#234a43;border:0;border-radius:50%;width:40px;height:40px;font-size:25px;cursor:pointer;flex-shrink:0}
+.sheet-body{padding:28px 32px 38px}
+.sheet-body p{font-size:15px;line-height:1.9}
+.sheet-lead{color:#5d7778;margin:0 0 23px}
+.sheet-field{display:block;font-size:14px;margin-bottom:20px}
+.sheet-field input{background:white!important;border:1px solid #b6ccbc!important;color:var(--navy)!important;padding:13px!important;border-radius:10px!important}
+.word-results{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.word-entry,.reading-passage{padding:20px;background:#fff;border:1px solid #dce5dc;border-radius:13px}
+.word-entry h3{font-size:21px;margin:0 0 5px}
+.word-entry .word-meaning{font-size:15px;color:#60816d;margin:0 0 9px}
+.word-entry .word-example{font-size:13px;color:#657b81;margin:0}
+.word-entry button{margin-top:12px;border:0;background:#eaf1e7;color:#365d4e;border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
+.reading-passage{font-size:16px;line-height:2;margin-bottom:24px}
+.exercise-question{margin:20px 0;padding:0;border:0}
+.exercise-question legend{font-size:15px;font-weight:600;color:var(--navy);margin-bottom:10px}
+.exercise-answer{display:flex;align-items:center;gap:10px;margin:9px 0;padding:12px 15px;background:#fff;border:1px solid #dbe5db;border-radius:9px;cursor:pointer;font-size:14px}
+.exercise-answer input{accent-color:#668f79;width:17px;height:17px}
+.exercise-answer.correct{background:#e5f0e6;border-color:#92b89b}
+.exercise-answer.incorrect{background:#fff1e9;border-color:#d8b7a3}
+.exercise-result{margin-top:20px;padding:15px;border-radius:11px;background:#e7eee3;font-size:15px;line-height:1.8}
+.exercise-audio{display:flex;align-items:center;gap:18px;padding:23px;border-radius:16px;background:linear-gradient(125deg,#0c2d54,#355c62);color:white;margin-bottom:20px}
+.audio-symbol{font-size:30px;color:#bad4c3}
+.exercise-audio p{margin:3px 0 0;font-size:12px;color:#c0d7cd}
+.audio-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
+.exercise-audio button{border:1px solid #b3ccbe55;background:#bad5c6;color:#173b4a;border-radius:8px;padding:9px 15px;font-size:14px;cursor:pointer}
+.exercise-audio button.audio-stop{background:transparent;color:#e2efe7}
+.transcript{margin:15px 0 25px;font-size:14px}
+.transcript summary{cursor:pointer;color:#507463}
+.transcript p{padding:16px;background:#fff;border-radius:10px}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.match-column{display:grid;gap:11px}
+.match-word{padding:16px;border:1px solid #cddcd0;border-radius:11px;background:white;color:#16394e;font-size:15px;cursor:pointer;transition:.15s}
+.match-word.selected{background:#ddebe0;border-color:#65977c;box-shadow:0 0 0 2px #65977c33}
+.match-word:disabled{background:#e1ecdf;color:#5c7f63;opacity:.75;cursor:default}
+.match-score{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 22px;font-size:14px}
+.match-score b{color:#537b63}
+.practice-dialog button:focus-visible,.practice-dialog summary:focus-visible{outline:3px solid #789e83;outline-offset:3px}
+@keyframes sheet-in{from{transform:translateY(100%);opacity:.6}to{transform:translateY(0);opacity:1}}
+@media(max-width:600px){.sheet-header{padding:18px 20px}.sheet-header h2{font-size:21px}.sheet-body{padding:22px 20px 30px}.word-results{grid-template-columns:1fr}.practice-dialog{max-height:92dvh;border-radius:22px 22px 0 0}.exercise-audio{padding:18px}.match-word{font-size:14px;padding:14px 8px}}
