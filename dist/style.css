@@ -97,3 +97,8 @@
 #formats .price-card .price{border-bottom-color:#b1c8bb70}
 #formats .price-card .button.outline{background:#ffffff3d;border-color:#77998b}
 @media(prefers-reduced-transparency:reduce){#formats .price-card,#formats .price-card.group{background:#f6faf6;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* Borderless glass pricing cards. */
+#formats .price-card,#formats .price-card.group{border:0;box-shadow:0 16px 40px #173b2c0c}
+#formats .price-card:before{display:none}
+#formats .price-card:hover{box-shadow:0 22px 46px #173b2c16}
