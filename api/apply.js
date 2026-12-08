@@ -1,5 +1,5 @@
-const PROGRAMS = new Set(['Դեռ չեմ կողմնորոշվել','Անգլերենի հիմքեր','Անգլերենի զարգացում','Մասնագիտական անգլերեն']);
-const FORMATS = new Set(['Անհատական','Խմբային','Դեռ չեմ որոշել']);
+const PROGRAMS = new Set(['Դեռ չեմ կողմնորոշվել','Անգլերենի հիմքեր','Անգլերենի զարգացում','Մասնագիտական անգլերեն', 'SMM սկսնակների համար', 'Ֆինանսներ', 'Բիզնեսի զարգացում']);
+const FORMATS = new Set(['Անհատական','Խմբային','Դեռ չեմ որոշել', 'Ինքնուրույն ուսուցում']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export function validateApplication(body) {
  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
@@ -30,3 +30,4 @@ export default async function handler(req,res){
   return res.status(201).json({received:true});
  }catch{return res.status(503).json({error:'temporarily_unavailable'})}
 }
+
